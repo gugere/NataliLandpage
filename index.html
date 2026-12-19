@@ -712,6 +712,83 @@ img, svg { display: block; }
 
 </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230f2e26'/%3E%3Cpath d='M30 30C20 14 6 14 8 26c1.4 8.4 12 10 22 8-8 2-16 8-13 15 2.6 6 10 1 13-7zM34 30c10-16 24-16 22-4-1.4 8.4-12 10-22 8 8 2 16 8 13 15-2.6 6-10 1-13-7z' fill='%23d6be8a'/%3E%3Cellipse cx='32' cy='38' rx='2.4' ry='11' fill='%23d6be8a'/%3E%3C/svg%3E">
+  <!-- Google Analytics 4 (Consent Mode v2: negado por padrão até aceite no banner) -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      'ad_storage': 'denied',
+      'ad_user_data': 'denied',
+      'ad_personalization': 'denied',
+      'analytics_storage': 'denied',
+      'functionality_storage': 'granted',
+      'security_storage': 'granted',
+      'wait_for_update': 500
+    });
+    try {
+      if (window.localStorage.getItem('consentimento-analytics') === 'aceito') {
+        gtag('consent', 'update', { 'analytics_storage': 'granted' });
+      }
+    } catch (e) {}
+    gtag('js', new Date());
+    gtag('config', 'G-7D94Y69JGN');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7D94Y69JGN"></script>
+  <style id="ga4-consent-css">
+/* ---------- Banner de consentimento (GA4/LGPD) ---------- */
+.consent-banner {
+  position: fixed;
+  left: 1rem;
+  right: 1rem;
+  bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  z-index: 120;
+  max-width: 30rem;
+  padding: 1rem 1.1rem;
+  background: var(--green-900, #0f2e26);
+  color: var(--off-white, #faf7f1);
+  border: 1px solid rgba(227, 205, 155, 0.45);
+  border-radius: var(--radius, 18px);
+  box-shadow: var(--shadow, 0 18px 40px rgba(15, 46, 38, 0.12));
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.consent-banner[hidden] { display: none; }
+.consent-banner p { margin: 0 0 0.8rem; }
+.consent-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.consent-btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.55rem 1.3rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.consent-accept {
+  background: var(--gold, #b9975b);
+  color: var(--green-950, #0b241d);
+  border: 1px solid var(--gold, #b9975b);
+}
+.consent-accept:hover { background: var(--gold-light, #e3cd9b); }
+.consent-refuse {
+  background: transparent;
+  color: var(--off-white, #faf7f1);
+  border: 1px solid rgba(250, 247, 241, 0.55);
+}
+.consent-refuse:hover { border-color: var(--off-white, #faf7f1); }
+.consent-btn:focus-visible { outline: 2px solid var(--gold-light, #e3cd9b); outline-offset: 2px; }
+.cookie-prefs {
+  font: inherit;
+  font-size: 0.85rem;
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (min-width: 560px) {
+  .consent-banner { right: auto; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
+}
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -1208,5 +1285,84 @@ img, svg { display: block; }
 })();
 
 </script>
+
+  <!-- Banner de consentimento (LGPD) -->
+  <div class="consent-banner" id="consent-banner" role="region" aria-label="Consentimento de cookies" hidden>
+    <p>Usamos cookies de medição (Google Analytics) para entender como a página é usada e melhorar o atendimento. Você pode aceitar ou recusar — a página funciona igual.</p>
+    <div class="consent-actions">
+      <button type="button" class="consent-btn consent-accept" id="consent-accept">Aceitar</button>
+      <button type="button" class="consent-btn consent-refuse" id="consent-refuse">Recusar</button>
+    </div>
+  </div>
+  <script id="ga4-consent-js">
+// Consentimento de cookies (GA4 Consent Mode v2) + evento de clique no WhatsApp
+(function () {
+  "use strict";
+  var KEY = "consentimento-analytics";
+  var banner = document.getElementById("consent-banner");
+
+  function stored() {
+    try { return window.localStorage.getItem(KEY); } catch (e) { return null; }
+  }
+  function save(value) {
+    try { window.localStorage.setItem(KEY, value); } catch (e) {}
+  }
+  function updateConsent(granted) {
+    if (typeof window.gtag === "function") {
+      window.gtag("consent", "update", {
+        analytics_storage: granted ? "granted" : "denied"
+      });
+    }
+  }
+  function showBanner() { if (banner) banner.hidden = false; }
+  function hideBanner() { if (banner) banner.hidden = true; }
+
+  if (banner && !stored()) showBanner();
+
+  var accept = document.getElementById("consent-accept");
+  var refuse = document.getElementById("consent-refuse");
+  if (accept) accept.addEventListener("click", function () {
+    save("aceito"); updateConsent(true); hideBanner();
+  });
+  if (refuse) refuse.addEventListener("click", function () {
+    save("recusado"); updateConsent(false); hideBanner();
+  });
+
+  // Link discreto no rodapé para rever a escolha
+  var legal = document.querySelector(".footer-legal");
+  if (legal && banner) {
+    var prefs = document.createElement("button");
+    prefs.type = "button";
+    prefs.className = "cookie-prefs";
+    prefs.textContent = "Preferências de cookies";
+    prefs.addEventListener("click", showBanner);
+    var p = document.createElement("p");
+    p.appendChild(prefs);
+    legal.appendChild(p);
+  }
+
+  // Conversão: clique em qualquer link de WhatsApp
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest ? event.target.closest("a[href]") : null;
+    if (!link) return;
+    var href = link.getAttribute("href") || "";
+    if (href.indexOf("wa.me/") === -1 && href.indexOf("api.whatsapp.com") === -1) return;
+    var secao = "pagina";
+    if (link.classList && link.classList.contains("whatsapp-float")) {
+      secao = "botao-flutuante";
+    } else {
+      var host = link.closest("section[id], header[id], footer");
+      if (host) secao = host.id || host.tagName.toLowerCase();
+    }
+    if (typeof window.gtag === "function") {
+      window.gtag("event", "clique_whatsapp", {
+        secao: secao,
+        texto_link: (link.textContent || "").trim().replace(/\s+/g, " ").slice(0, 80),
+        link_url: href.split("?")[0]
+      });
+    }
+  });
+})();
+  </script>
 </body>
 </html>
